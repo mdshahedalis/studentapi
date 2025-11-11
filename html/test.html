@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GET Navbar (Example)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:20px;background:#f7f9fc}
+    .card{background:white;padding:16px;border-radius:8px;box-shadow:0 6px 18px rgba(10,20,40,0.06)}
+    pre{background:#0f1724;color:#e6eef6;padding:12px;border-radius:6px;overflow:auto}
+    button{padding:8px 12px;border-radius:6px;border:0;background:#0369a1;color:white;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>GET /student/api/navbar</h2>
+    <p>Click to fetch the navbar (sends <code>x-access-code</code> header).</p>
+    <div style="margin-bottom:12px">
+      <label>API base: <input id="api" value="http://localhost:8924" style="width:360px"></label>
+    </div>
+    <div style="margin-bottom:12px">
+      <label>Access code: <input id="code" value="LearnAndEarn2025" style="width:200px"></label>
+    </div>
+    <button id="btn">Fetch navbar</button>
+    <h3>Result</h3>
+    <pre id="out">No response yet.</pre>
+  </div>
+
+  <script>
+    const btn = document.getElementById('btn');
+    const out = document.getElementById('out');
+
+    btn.addEventListener('click', async () => {
+      const API_BASE = document.getElementById('api').value.replace(/\/$/, '');
+      const ACCESS_CODE = document.getElementById('code').value;
+
+      out.textContent = 'Loading...';
+
+      try {
+        const res = await fetch(API_BASE + '/student/api/navbar', {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/json',
+            'x-access-code': ACCESS_CODE
+          }
+        });
+
+        if (!res.ok) {
+          const txt = await res.text();
+          out.textContent = `Error ${res.status}: ${txt}`;
+          return;
+        }
+
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = 'Network error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

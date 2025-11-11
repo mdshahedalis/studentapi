@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>POST Navbar (Create)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:20px;background:#f7f9fc}
+    .card{background:white;padding:16px;border-radius:8px;box-shadow:0 6px 18px rgba(10,20,40,0.06)}
+    textarea{width:100%;height:260px;border-radius:6px;padding:10px;border:1px solid #d1d5db;font-family:monospace}
+    button{padding:8px 12px;border-radius:6px;border:0;background:#059669;color:white;cursor:pointer}
+    .meta {margin:8px 0}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>POST /api/navbar — Create</h2>
+    <p>Paste JSON and click <strong>Create</strong>. Example JSON is pre-filled.</p>
+
+    <div class="meta">
+      <label>API base: <input id="api" value="http://localhost:3000" style="width:360px"></label>
+    </div>
+    <div class="meta">
+      <label>Access code: <input id="code" value="my-secret-code" style="width:200px"></label>
+    </div>
+
+    <textarea id="payload">{
+  "logo": { "text": "MySite", "url": "https://example.com/logo.png" },
+  "items": [
+    { "label": "Home", "href": "/", "subitems": [] },
+    { "label": "Services", "href": "/services", "subitems":[
+      {"label":"Web Design","href":"/services/web-design"}
+    ]}
+  ],
+  "buttons": [
+    {"label":"Login","href":"/login","style":"primary"},
+    {"label":"Sign Up","href":"/signup","style":"secondary"}
+  ]
+}</textarea>
+
+    <div style="margin-top:8px">
+      <button id="btn">Create</button>
+    </div>
+
+    <h3>Response</h3>
+    <pre id="out">No response yet.</pre>
+  </div>
+
+  <script>
+    document.getElementById('btn').addEventListener('click', async () => {
+      const API_BASE = document.getElementById('api').value.replace(/\/$/, '');
+      const ACCESS_CODE = document.getElementById('code').value;
+      const raw = document.getElementById('payload').value;
+      const out = document.getElementById('out');
+
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch (err) {
+        out.textContent = 'Invalid JSON: ' + err.message;
+        return;
+      }
+
+      out.textContent = 'Sending...';
+
+      try {
+        const res = await fetch(API_BASE + '/api/navbar', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-access-code': ACCESS_CODE
+          },
+          body: JSON.stringify(body)
+        });
+
+        const text = await res.text();
+        try {
+          out.textContent = JSON.stringify(JSON.parse(text), null, 2);
+        } catch (e) {
+          out.textContent = text;
+        }
+      } catch (err) {
+        out.textContent = 'Network error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

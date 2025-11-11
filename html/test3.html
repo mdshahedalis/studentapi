@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PUT Navbar (Update)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:20px;background:#f7f9fc}
+    .card{background:white;padding:16px;border-radius:8px;box-shadow:0 6px 18px rgba(10,20,40,0.06)}
+    textarea{width:100%;height:260px;border-radius:6px;padding:10px;border:1px solid #d1d5db;font-family:monospace}
+    button{padding:8px 12px;border-radius:6px;border:0;background:#b45309;color:white;cursor:pointer}
+    .meta {margin:8px 0}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>PUT /api/navbar — Update</h2>
+    <p>Load current data first (optional) then modify and update.</p>
+
+    <div class="meta">
+      <label>API base: <input id="api" value="http://localhost:3000" style="width:360px"></label>
+      <label style="margin-left:12px">Access code: <input id="code" value="my-secret-code" style="width:200px"></label>
+    </div>
+
+    <div style="margin:8px 0">
+      <button id="loadBtn">Load current navbar</button>
+      <button id="updateBtn" style="margin-left:8px">Update</button>
+    </div>
+
+    <textarea id="payload">{
+  "logo": { "text": "MySite", "url": "https://example.com/logo.png" },
+  "items": [],
+  "buttons": []
+}</textarea>
+
+    <h3>Response</h3>
+    <pre id="out">No response yet.</pre>
+  </div>
+
+  <script>
+    const loadBtn = document.getElementById('loadBtn');
+    const updateBtn = document.getElementById('updateBtn');
+    const out = document.getElementById('out');
+
+    loadBtn.addEventListener('click', async () => {
+      const API_BASE = document.getElementById('api').value.replace(/\/$/, '');
+      const ACCESS_CODE = document.getElementById('code').value;
+      out.textContent = 'Loading...';
+      try {
+        const res = await fetch(API_BASE + '/api/navbar', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json', 'x-access-code': ACCESS_CODE }
+        });
+        if (!res.ok) {
+          out.textContent = `Error ${res.status}`;
+          return;
+        }
+        const data = await res.json();
+        document.getElementById('payload').value = JSON.stringify(data, null, 2);
+        out.textContent = 'Loaded into editor.';
+      } catch (err) {
+        out.textContent = 'Network error: ' + err.message;
+      }
+    });
+
+    updateBtn.addEventListener('click', async () => {
+      const API_BASE = document.getElementById('api').value.replace(/\/$/, '');
+      const ACCESS_CODE = document.getElementById('code').value;
+      const raw = document.getElementById('payload').value;
+      let body;
+      try {
+        body = JSON.parse(raw);
+      } catch (err) {
+        out.textContent = 'Invalid JSON: ' + err.message;
+        return;
+      }
+
+      out.textContent = 'Updating...';
+      try {
+        const res = await fetch(API_BASE + '/api/navbar', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-access-code': ACCESS_CODE
+          },
+          body: JSON.stringify(body)
+        });
+
+        const text = await res.text();
+        try {
+          out.textContent = JSON.stringify(JSON.parse(text), null, 2);
+        } catch (e) {
+          out.textContent = text;
+        }
+      } catch (err) {
+        out.textContent = 'Network error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
